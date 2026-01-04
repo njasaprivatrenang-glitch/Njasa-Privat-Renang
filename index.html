@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NJASA PRIVAT RENANG</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(180deg, #e0f7fa, #ffffff);
+      padding: 20px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    h1, h2 { text-align: center; }
+    .subtitle { text-align:center; font-weight:bold; color:#0077b6; margin-bottom:20px; }
+    .date { text-align:center; font-weight:bold; margin-bottom:20px; }
+    label { font-weight:bold; }
+    input { padding:6px; width:100%; margin-top:4px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+    table { width:100%; border-collapse:collapse; margin-top:20px; }
+    th, td { border:1px solid #000; padding:10px; text-align:center; }
+    th { background:#eaf4f8; }
+    .actions { text-align:center; margin-top:20px; }
+    button { padding:10px 15px; margin:5px; border:none; border-radius:6px; font-weight:bold; cursor:pointer; }
+    .save { background:#4CAF50; color:#fff; }
+    .new { background:#FF9800; color:#fff; }
+    .print { background:#2196F3; color:#fff; }
+    select { padding:8px; width:100%; margin-bottom:15px; }
+    @media print { .actions, .selector { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>NJASA PRIVAT RENANG</h1>
+    <div class="subtitle">Member System Les Renang</div>
+    <div class="date" id="currentDate"></div>
+
+    <div class="selector">
+      <label>Pilih Atlet</label>
+      <select id="athleteList" onchange="loadAthlete()"></select>
+    </div>
+
+    <h2>Data Atlet</h2>
+    <p style="text-align:center; font-size:14px;">Diisi oleh coach • Orang tua hanya melihat</p>
+
+    <div class="grid">
+      <div><label>Nama Atlet</label><input id="nama"></div>
+      <div><label>Umur</label><input id="umur" type="number"></div>
+      <div><label>Alamat</label><input id="alamat"></div>
+      <div><label>Nama Coach</label><input id="coach"></div>
+    </div>
+
+    <h2>Data Pertemuan (8x)</h2>
+    <table>
+      <tr><th>Pertemuan</th><th>Hadir</th></tr>
+      <tbody id="absen">
+        <tr><td>1</td><td><input type="checkbox"></td></tr>
+        <tr><td>2</td><td><input type="checkbox"></td></tr>
+        <tr><td>3</td><td><input type="checkbox"></td></tr>
+        <tr><td>4</td><td><input type="checkbox"></td></tr>
+        <tr><td>5</td><td><input type="checkbox"></td></tr>
+        <tr><td>6</td><td><input type="checkbox"></td></tr>
+        <tr><td>7</td><td><input type="checkbox"></td></tr>
+        <tr><td>8</td><td><input type="checkbox"></td></tr>
+      </tbody>
+    </table>
+    <div id="rekap" style="text-align:center; margin-top:10px; font-weight:bold;">Total Kehadiran: 0 / 8</div>
+
+    <div class="actions" id="actions">
+      <button class="save" onclick="saveAthlete()">Simpan Atlet</button>
+      <button class="new" onclick="newAthlete()">Atlet Baru</button>
+      <button class="print" onclick="window.print()">Cetak</button>
+    </div>
+
+    <hr style="margin:30px 0;">
+    <div style="text-align:center; font-size:14px;">
+      <strong>Kontak Resmi NJASA PRIVAT RENANG</strong><br>
+      Email: njasa.privatrenang@gmail.com<br>
+      Instagram: @njasa.privatrenang<br>
+      <em>Website ini dapat diakses oleh coach dan orang tua melalui link resmi</em>
+    </div>
+  </div>
+
+<script>
+  const isView = window.location.search.includes('view');
+  if(isView) document.getElementById('actions').style.display='none';
+
+  const today = new Date();
+  document.getElementById('currentDate').innerText = today.toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  function getData(){ return JSON.parse(localStorage.getItem('njasaAthletes')) || []; }
+  function setData(d){ localStorage.setItem('njasaAthletes', JSON.stringify(d)); }
+
+  function refreshList(){
+    const list=document.getElementById('athleteList'); list.innerHTML='';
+    getData().forEach((a,i)=>{ const o=document.createElement('option'); o.value=i; o.text=a.nama; list.add(o); });
+  }
+
+  function saveAthlete(){
+    const absen=[...document.querySelectorAll('#absen input')].map(c=>c.checked);
+    const athletes=getData();
+    athletes.push({ nama:nama.value, umur:umur.value, alamat:alamat.value, coach:coach.value, absen });
+    setData(athletes); alert('Data atlet disimpan'); refreshList();
+  }
+
+  function loadAthlete(){
+    const a=getData()[athleteList.value]; if(!a) return;
+    nama.value=a.nama; umur.value=a.umur; alamat.value=a.alamat; coach.value=a.coach;
+    document.querySelectorAll('#absen input').forEach((c,i)=>c.checked=a.absen[i]); hitung();
+  }
+
+  function newAthlete(){ if(confirm('Tambah atlet baru?')){ nama.value=''; umur.value=''; alamat.value=''; coach.value=''; document.querySelectorAll('#absen input').forEach(c=>c.checked=false); hitung(); }}
+
+  function hitung(){ let t=0; document.querySelectorAll('#absen input').forEach(c=>{if(c.checked)t++;}); document.getElementById('rekap').innerText='Total Kehadiran: '+t+' / 8'; }
+  document.querySelectorAll('#absen input').forEach(c=>c.addEventListener('change',hitung));
+
+  refreshList();
+</script>
+</body>
+</html>
